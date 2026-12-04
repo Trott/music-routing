@@ -6,8 +6,8 @@
   "dependencies": {
     "escape-html": "^1.0.3",
     "express": "^5.2.0",
-    "music-routes-data": "^6.0.0",
-    "music-routes-search": "^5.0.4"
+    "music-routes-data": "^6.0.7",
+    "music-routes-search": "^5.0.7"
   },
   "engines": {
     "node": ">=16.x"
