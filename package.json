@@ -10,17 +10,21 @@
     "music-routes-search": "^5.0.7"
   },
   "engines": {
-    "node": ">=16.x"
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "scripts": {
-    "lint-fix": "standard --fix",
-    "test": "standard && node bfs-single-thread.js 'Elvis Presley' 'Scotty Moore' && node bidirectional-single-thread.js && node bidirectional-with-workers.js",
+    "lint": "eslint . && prettier --check .",
+    "lint-fix": "eslint . --fix && prettier --write .",
+    "test": "npm run lint && node bfs-single-thread.js 'Elvis Presley' 'Scotty Moore' && node bidirectional-single-thread.js && node bidirectional-with-workers.js",
     "start": "node api/index.js",
     "deploy": "npm update && git add package-lock.json && git commit -m 'Update data' && git push"
   },
   "author": "Rich Trott <rtrott@gmail.com>",
   "license": "MIT",
   "devDependencies": {
-    "standard": "^17.1.2"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
   }
 }
