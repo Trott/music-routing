@@ -15,7 +15,7 @@
   "scripts": {
     "lint": "eslint . && prettier --check .",
     "lint-fix": "eslint . --fix && prettier --write .",
-    "test": "npm run lint && node bfs-single-thread.js 'Elvis Presley' 'Scotty Moore' && node bidirectional-single-thread.js && node bidirectional-with-workers.js",
+    "test": "npm run lint && node --test test/*.test.js && node bfs-single-thread.js 'Elvis Presley' 'Scotty Moore' && node bidirectional-single-thread.js && node bidirectional-with-workers.js",
     "start": "node api/index.js",
     "deploy": "npm update && git add package-lock.json && git commit -m 'Update data' && git push"
   },

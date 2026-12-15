@@ -2,11 +2,20 @@
 
 <title>Music Routes</title>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="/search.css" />
+<script src="/search.js" defer></script>
 
 <form action="/go">
   <p>Enter the names of two musicians to get started.</p>
-  <div><label>Start point</label>:&nbsp;<input name="start" /></div>
-  <div><label>End point</label>:&nbsp;<input name="end" /></div>
+  <div class="musician-field">
+    <label for="start">Start point</label>
+    <input id="start" name="start" required autocomplete="off" />
+  </div>
+  <div class="musician-field">
+    <label for="end">End point</label>
+    <input id="end" name="end" required autocomplete="off" />
+  </div>
   <div><input type="submit" /></div>
 </form>
 

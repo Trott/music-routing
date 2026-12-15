@@ -1,0 +1,40 @@
+.musician-field {
+  position: relative;
+  max-width: 28rem;
+  margin-bottom: 1rem;
+}
+
+.musician-field label {
+  display: block;
+}
+
+.musician-field input:not([type="hidden"]) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+}
+
+[role="listbox"] {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: white;
+  color: black;
+  border: 1px solid #777;
+}
+
+[role="option"] {
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+  background: #e1edff;
+}
