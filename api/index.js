@@ -16,9 +16,10 @@ const indexHtml = fs.readFileSync(
   path.join(__dirname, "..", "views", "/index.html"),
 );
 
-app.use(function (req, res, next) {
-  res.header("Content-Type", "text/html; charset=utf-8");
-  next();
+app.use(express.static(path.join(__dirname, "..", "public")));
+
+app.get("/musicians.json", function (req, res) {
+  res.json(allIndividuals.map(({ _id, names }) => ({ id: _id, names })));
 });
 
 app.get("/", function (req, res) {
@@ -26,19 +27,19 @@ app.get("/", function (req, res) {
 });
 
 app.get("/go", function (req, res) {
+  res.type("html");
   if (!req.query.start || !req.query.end) {
     return res.send("Missing start or end. Please try again.");
   }
 
-  // TODO: Put the search stuff in workers too.
-  const start = searchForMusician(req.query.start);
+  const start = resolveMusician(req.query.startId, req.query.start);
   if (!start) {
     return res.send(
       `Could not find <b>${escape(req.query.start)}</b>. Sorry! The data set is limited.`,
     );
   }
 
-  const end = searchForMusician(req.query.end);
+  const end = resolveMusician(req.query.endId, req.query.end);
   if (!end) {
     return res.send(
       `Could not find <b>${escape(req.query.end)}</b>. Sorry! The data set is limited.`,
@@ -195,6 +196,16 @@ app.get("/go", function (req, res) {
 function searchForMusician(searchString) {
   const result = search(searchString, "individual");
   return result[0];
+}
+
+function resolveMusician(id, name) {
+  if (id !== undefined) {
+    const individual = allIndividuals.find(
+      (individual) => individual._id === id,
+    );
+    return individual && { ref: individual._id };
+  }
+  return searchForMusician(name);
 }
 
 const port = process.env.PORT || 8080;
