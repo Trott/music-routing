@@ -16,6 +16,7 @@
     "lint": "eslint . && prettier --check .",
     "lint-fix": "eslint . --fix && prettier --write .",
     "test": "npm run lint && node --test test/*.test.js && node bfs-single-thread.js 'Elvis Presley' 'Scotty Moore' && node bidirectional-single-thread.js && node bidirectional-with-workers.js",
+    "test:browser": "playwright test",
     "start": "node api/index.js",
     "deploy": "npm update && git add package-lock.json && git commit -m 'Update data' && git push"
   },
@@ -23,6 +24,7 @@
   "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2"

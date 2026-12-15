@@ -1,0 +1,113 @@
+.route-main {
+  max-width: none;
+  padding: 1.5rem;
+}
+.route-title {
+  font-size: 1.8rem;
+  overflow-wrap: anywhere;
+  padding-top: 1rem;
+}
+.route-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid #ccd5df;
+  border-radius: 0.5rem;
+  background: #f7f9fc;
+}
+.route-scroll:focus-visible {
+  outline: 3px solid #2196f3;
+}
+.route-diagram {
+  display: flex;
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  gap: 5rem;
+  padding: 1.5rem;
+}
+.route-layer {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  pointer-events: none;
+}
+.route-layer h2 {
+  font-size: 1rem;
+  margin: 0 0 1rem;
+  text-align: center;
+  color: #536174;
+}
+.route-nodes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 1.5rem;
+  flex: 1;
+}
+.route-node {
+  pointer-events: auto;
+  padding: 1rem;
+  border: 1px solid #a9bdd2;
+  border-radius: 0.5rem;
+  background: white;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 4px #0000000a;
+}
+.person-node {
+  border-left: 4px solid #2196f3;
+}
+.musician-name {
+  display: block;
+}
+.song-details {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+.song-details summary {
+  cursor: pointer;
+  color: #334e68;
+}
+.song-details summary:focus-visible {
+  outline: 2px solid #2196f3;
+  outline-offset: 3px;
+}
+.song-groups {
+  max-height: 24rem;
+  overflow-y: auto;
+  margin-top: 0.75rem;
+}
+.song-connection h3 {
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0;
+}
+.song-connection + .song-connection {
+  border-top: 1px solid #ccd5df;
+  margin-top: 1rem;
+}
+.connecting-songs {
+  padding-left: 1.1rem;
+  margin: 0.75rem 0 0;
+}
+.connecting-songs li + li {
+  margin-top: 0.75rem;
+}
+.track-meta {
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.route-arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.route-arrows path {
+  fill: #627c96;
+}
+.route-arrows .connection {
+  fill: none;
+  stroke: #627c96;
+  stroke-width: 1.5;
+}
