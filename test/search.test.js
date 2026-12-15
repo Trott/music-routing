@@ -47,30 +47,56 @@ class Element {
   scrollIntoView() {}
 }
 
-async function setup(ok = true, musicians) {
+async function setup(ok = true, musicians, beforeLoad = () => {}) {
   const form = new Element();
   const inputs = ["start", "end"].map((name) =>
     Object.assign(new Element(), { id: name, name, form }),
   );
+  const document = {
+    querySelectorAll: () => inputs,
+    createElement: () => new Element(),
+  };
+  let resolveResponse;
+  const response = new Promise((resolve) => {
+    resolveResponse = resolve;
+  });
   const context = vm.createContext({
-    document: {
-      querySelectorAll: () => inputs,
-      createElement: () => new Element(),
-    },
-    fetch: async () => ({
-      ok,
-      json: async () =>
-        musicians ?? [
-          { id: "elvis", names: ["Elvis Presley", "The King"] },
-          { id: "beyonce", names: ["Beyoncé"] },
-          { id: "scotty", names: ["Scotty Moore"] },
-        ],
-    }),
+    document,
+    fetch: () => response,
   });
   vm.runInContext(readFileSync("public/search.js", "utf8"), context);
+  beforeLoad(inputs, document);
+  resolveResponse({
+    ok,
+    json: async () =>
+      musicians ?? [
+        { id: "elvis", names: ["Elvis Presley", "The King"] },
+        { id: "beyonce", names: ["Beyoncé"] },
+        { id: "scotty", names: ["Scotty Moore"] },
+      ],
+  });
   await new Promise(setImmediate);
   return { inputs, form };
 }
+
+test("shows suggestions for text entered while musician data is loading", async () => {
+  const { inputs } = await setup(true, undefined, (inputs, document) => {
+    inputs[0].value = "elv";
+    inputs[1].value = "scot";
+    document.activeElement = inputs[0];
+    inputs[0].dispatch("input");
+    assert.equal(inputs[0].siblings, undefined);
+  });
+  const [list, id] = inputs[0].siblings;
+  assert.equal(list.hidden, false);
+  assert.equal(list.children[0].textContent, "Elvis Presley / The King");
+  assert.equal(inputs[0].attributes["aria-expanded"], "true");
+  assert.equal(inputs[1].siblings[0].hidden, true);
+  inputs[0].dispatch("keydown", { key: "ArrowDown" });
+  inputs[0].dispatch("keydown", { key: "Enter" });
+  assert.equal(id.value, "elvis");
+  assert.equal(id.disabled, false);
+});
 
 test("matches partial names, aliases and accents, and handles empty results", async () => {
   const {

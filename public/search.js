@@ -117,6 +117,9 @@ function setupField(input, musicians) {
       input.reportValidity();
     }
   });
+  if (document.activeElement === input) {
+    update();
+  }
 }
 
 setupSearch().catch(() => {
