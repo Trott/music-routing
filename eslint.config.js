@@ -11,6 +11,10 @@ module.exports = [
     },
   },
   {
+    files: ["test/browser/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["public/**/*.js"],
     languageOptions: {
       sourceType: "script",
