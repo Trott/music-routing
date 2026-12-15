@@ -38,3 +38,43 @@
 [role="option"][aria-selected="true"] {
   background: #e1edff;
 }
+.app-bar-container {
+  height: auto;
+  min-height: 60px;
+}
+
+.app-bar .logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.2;
+  padding: 0.5rem 0;
+}
+
+.logo a {
+  flex-shrink: 0;
+}
+
+.logo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 480px) {
+  .app-bar .logo {
+    font-size: 1.5rem;
+  }
+
+  .logo img {
+    width: 88px;
+  }
+}
+
+@media (min-width: 990px) {
+  .app-bar-container {
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+  }
+}

@@ -1,24 +1,53 @@
 <!doctype html>
-
-<title>Music Routes</title>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="stylesheet" href="/search.css" />
-<script src="/search.js" defer></script>
-
-<form action="/go">
-  <p>Enter the names of two musicians to get started.</p>
-  <div class="musician-field">
-    <label for="start">Start point</label>
-    <input id="start" name="start" required autocomplete="off" />
-  </div>
-  <div class="musician-field">
-    <label for="end">End point</label>
-    <input id="end" name="end" required autocomplete="off" />
-  </div>
-  <div><input type="submit" /></div>
-</form>
-
-<p>
-  Code available <a href="https://github.com/Trott/music-routing/">on GitHub</a>
-</p>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="description"
+      content="Create a playlist of songs with common musicians. Like Six Degrees of Kevin Bacon but for music. Sort of."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Music Routes Playlist Generator</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <link rel="stylesheet" href="/search.css" />
+    <meta property="og:title" content="Music Routes Playlist Generator" />
+    <meta property="og:site_name" content="Music Routes" />
+    <meta property="og:image" content="https://musicroutes.com/images/og.png" />
+    <script src="/search.js" defer></script>
+  </head>
+  <body>
+    <header class="app-bar promote-layer">
+      <div class="app-bar-container">
+        <h1 class="logo">
+          <a href="/"
+            ><img
+              src="/images/logo.png"
+              width="117"
+              height="77"
+              alt="Music Routes"
+          /></a>
+          <span>Playlist Generator</span>
+        </h1>
+      </div>
+    </header>
+    <main>
+      <p>Enter the names of two musicians to connect.</p>
+      <form action="/go">
+        <div class="musician-field">
+          <label for="start">Start point:</label>
+          <input id="start" name="start" required autocomplete="off" />
+        </div>
+        <div class="musician-field">
+          <label for="end">End point:</label>
+          <input id="end" name="end" required autocomplete="off" />
+        </div>
+        <div><input type="submit" value="Find route" /></div>
+      </form>
+      <p>
+        Code available
+        <a href="https://github.com/Trott/music-routing/">on GitHub</a>
+      </p>
+    </main>
+  </body>
+</html>
