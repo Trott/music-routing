@@ -1,7 +1,6 @@
 "use strict";
 
 const express = require("express");
-const { search } = require("music-routes-search");
 const escape = require("escape-html");
 const app = express();
 const fs = require("fs");
@@ -10,6 +9,9 @@ const { Worker } = require("worker_threads");
 
 const { renderRoutes } = require("../lib/render-routes");
 const allIndividuals = require("music-routes-data/data/individuals.json");
+const individualsById = new Map(
+  allIndividuals.map((individual) => [individual._id, individual]),
+);
 const allTracks = require("music-routes-data/data/tracks.json");
 
 const indexHtml = fs.readFileSync(
@@ -80,19 +82,9 @@ app.get("/go", function (req, res) {
   res.once("close", cleanup);
 });
 
-function searchForMusician(searchString) {
-  const result = search(searchString, "individual");
-  return result[0];
-}
-
 function resolveMusician(id, name) {
-  if (id !== undefined) {
-    const individual = allIndividuals.find(
-      (individual) => individual._id === id,
-    );
-    return individual && { ref: individual._id };
-  }
-  return searchForMusician(name);
+  const individual = individualsById.get(id ?? name);
+  return individual && { ref: individual._id };
 }
 
 const port = process.env.PORT || 8080;
