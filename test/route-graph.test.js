@@ -9,6 +9,41 @@ function credits(songs) {
   );
 }
 
+test("links track titles only for valid HTTP(S) URLs and escapes both URL and title", () => {
+  const graph = createRouteFinder(credits({ song: ["A", "B"] }))("A", "B");
+  const individuals = ["A", "B"].map((_id) => ({ _id, names: [_id] }));
+  for (const url of [
+    undefined,
+    "",
+    "/relative",
+    "not a URL",
+    "javascript:alert(1)",
+    "data:text/html,test",
+    "https://",
+    "https://example.com/watch?v=1&t=30",
+    'http://example.com/?name="test"',
+  ]) {
+    const html = renderRoutes(graph, "A", "B", individuals, [
+      {
+        _id: "song",
+        names: ["Song <title>"],
+        artists: [],
+        releases: [],
+        url,
+      },
+    ]);
+    const title = html.match(/<li><strong>(.*?)<\/strong>/)[1];
+    if (url?.startsWith("http") && url !== "https://") {
+      assert.match(title, /^<a href="/);
+      assert.match(title, />Song &lt;title&gt;<\/a>$/);
+      if (url.includes("&")) assert.ok(title.includes("&amp;"));
+      if (url.includes('"')) assert.ok(title.includes("&quot;"));
+    } else {
+      assert.equal(title, "Song &lt;title&gt;");
+    }
+  }
+});
+
 test("includes every shortest branch and shared song, excluding detours and cycles", () => {
   const find = createRouteFinder(
     credits({

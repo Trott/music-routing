@@ -22,6 +22,7 @@ const tracks = [...new Set(credits.map((credit) => credit.track_id))].map(
     names: [`Song ${_id}`],
     artists: [{ names: ["Artist"] }],
     releases: [{ names: ["Release"] }],
+    ...(_id === "bd0" ? { url: "https://example.com/watch?v=1&t=30" } : {}),
   }),
 );
 const html = renderRoutes(
@@ -132,6 +133,12 @@ test("draws all branches and keeps arrows aligned after song toggles and resizin
   await expect(songs).toHaveAttribute("open", "");
   await expect(songs.locator("li")).toHaveCount(8);
   await expect(songs.locator("li").first()).toBeVisible();
+  await expect(
+    songs.getByRole("link", { name: "Song bd0", exact: true }),
+  ).toHaveAttribute("href", "https://example.com/watch?v=1&t=30");
+  await expect(
+    songs.locator("li").filter({ hasText: "Song bd1" }).locator("a"),
+  ).toHaveCount(0);
   // Ensure the fixture actually moved cards, so stale initial paths cannot pass.
   await expect.poll(() => pathGeometry(page)).not.toEqual(initialGeometry);
   await expectAlignedArrows(page);
