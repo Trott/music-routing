@@ -34,6 +34,14 @@
   cursor: pointer;
 }
 
+.musician-disambiguation {
+  display: block;
+  color: #475569;
+  font-size: 0.85em;
+  line-height: 1.4;
+  margin-top: 0.2rem;
+}
+
 [role="option"]:hover,
 [role="option"][aria-selected="true"] {
   background: #e1edff;

@@ -21,7 +21,13 @@ const indexHtml = fs.readFileSync(
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.get("/musicians.json", function (req, res) {
-  res.json(allIndividuals.map(({ _id, names }) => ({ id: _id, names })));
+  res.json(
+    allIndividuals.map(({ _id, names, disambiguation }) => ({
+      id: _id,
+      names,
+      disambiguation,
+    })),
+  );
 });
 
 app.get("/", function (req, res) {

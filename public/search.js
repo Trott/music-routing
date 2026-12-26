@@ -71,6 +71,12 @@ function setupField(input, musicians) {
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", "false");
       option.textContent = musician.names.join(" / ");
+      if (musician.disambiguation) {
+        const description = document.createElement("small");
+        description.className = "musician-disambiguation";
+        description.textContent = musician.disambiguation;
+        option.append(description);
+      }
       option.addEventListener("mousedown", (event) => event.preventDefault());
       option.addEventListener("click", () => choose(index));
       list.append(option);
