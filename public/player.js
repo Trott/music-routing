@@ -1,6 +1,6 @@
 "use strict";
 
-const embeddableDomains = ["bandcamp.com"];
+const embeddableDomains = ["open.spotify.com", "bandcamp.com"];
 
 const parseSafeHttpsUrl = (value) => {
   try {
