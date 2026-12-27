@@ -35,12 +35,16 @@ test("distinguishes namesakes with optional disambiguation and selects the right
   await expect(options.nth(1).locator("small > *")).toHaveCount(0);
   await options.nth(1).click();
   await expect(input).toHaveValue("Modesto Briseno");
-  await expect(page.locator("[name=startId]")).toHaveValue("trumpeter");
+  await expect(page.locator('input[type="hidden"][name=start]')).toHaveValue(
+    "trumpeter",
+  );
 
   await input.fill("Modes");
   await input.press("ArrowDown");
   await input.press("Enter");
-  await expect(page.locator("[name=startId]")).toHaveValue("reed-player");
+  await expect(page.locator('input[type="hidden"][name=start]')).toHaveValue(
+    "reed-player",
+  );
 
   await input.fill("Another");
   await expect(options).toHaveCount(1);
@@ -54,4 +58,18 @@ test("distinguishes namesakes with optional disambiguation and selects the right
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await options.first().click();
+  await page.locator("#end").fill("Another");
+  await page.locator("#end-suggestions [role=option]").click();
+  await expect(input).not.toHaveAttribute("name");
+  await expect(page.locator("#end")).not.toHaveAttribute("name");
+  await page.route("**/go?*", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Submitted" }),
+  );
+  await page.getByRole("button", { name: "Find route" }).click();
+  await page.waitForURL("**/go?**");
+  expect([...new URL(page.url()).searchParams.entries()]).toEqual([
+    ["start", "reed-player"],
+    ["end", "other"],
+  ]);
 });

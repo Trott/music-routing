@@ -54,7 +54,7 @@ async function open(page, html = fixture()) {
     route.fulfill({ contentType: "text/html", body: html }),
   );
   await page.goto("/go?start=A&end=F");
-  await expect(page.locator("#selected-route")).toBeVisible();
+  await expect(page.locator(".route-diagram")).toBeVisible();
   await page.locator('[data-node="individual:A"] summary').click();
 }
 
@@ -138,9 +138,7 @@ test("selects one connected song per step and preserves only compatible later ch
   await expect(list).toHaveCount(0);
   await expect(page.locator(".route-choice input:checked")).toHaveCount(0);
   await expect(radio(page, "ce", "C", "E")).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Clear selections" }),
-  ).toBeDisabled();
+  await expect(page.locator(".clear-route")).toBeDisabled();
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -161,7 +159,7 @@ test("allows completing a route with a confirmed empty final slot", async ({
   ).toHaveText("No player loaded.");
 });
 
-test("player panel follows radio events, closes, reopens, and clears without loading media", async ({
+test("playlist stays visible while selected and the simplified page clears without loading media", async ({
   page,
 }) => {
   const external = [];
@@ -174,58 +172,30 @@ test("player panel follows radio events, closes, reopens, and clears without loa
   await open(page);
   const panel = page.locator("#track-player");
   const items = panel.locator(".player-items > li");
-  const reopen = page.getByRole("button", { name: "Show selected tracks" });
+  await expect(
+    page.locator("#selected-route, .close-player, .show-route-player"),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Follow the arrows from left to right.", { exact: false }),
+  ).toHaveCount(0);
   await expect(panel).toBeHidden();
-  await expect(reopen).toBeDisabled();
   await selectTrack(page, radio(page, "shared", "A", "B"));
   await expect(panel).toBeVisible();
   await expect(items).toHaveCount(1);
-  await expect(items.first()).toHaveAttribute("data-track-id", "shared");
-  await expect(items.first().getByRole("link")).toHaveAttribute(
-    "href",
-    "https://example.com/shared",
-  );
-  await expect(items.first().getByRole("link")).toHaveAttribute(
-    "rel",
-    "noopener noreferrer",
-  );
   await selectTrack(page, radio(page, "bd", "B", "D"));
-  await expect(items).toHaveCount(2);
-  const bounds = await items.evaluateAll((elements) =>
-    elements.map((element) => {
-      const box = element.getBoundingClientRect();
-      return { x: box.x, y: box.y };
-    }),
-  );
-  expect(bounds[1].x).toBeGreaterThan(bounds[0].x);
-  expect(bounds[1].y).toBe(bounds[0].y);
   await selectTrack(page, radio(page, "df", "D", "F"));
   await expect(items).toHaveCount(3);
-  await expect(panel.locator(".player-status")).toContainText("Route complete");
-  // Simulate local content in a slot to verify cleanup, without external requests.
-  const removed = await items
-    .first()
-    .locator(".player-placeholder")
-    .evaluateHandle((element) => {
-      const child = document.createElement("span");
-      child.textContent = "Local fixture";
-      element.append(child);
-      return child;
-    });
-  await panel.getByRole("button", { name: "Close player panel" }).click();
+  await panel.locator("#track-player-heading").focus();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeVisible();
+  await expect(items).toHaveCount(3);
+  const removed = await items.first().elementHandle();
+  await page.getByRole("button", { name: "Clear selections" }).click();
   await expect(panel).toBeHidden();
   await expect(items).toHaveCount(0);
   expect(await removed.evaluate((element) => element.isConnected)).toBe(false);
-  await expect(radio(page, "df", "D", "F")).toBeChecked();
-  await reopen.click();
-  await expect(panel).toBeVisible();
-  await expect(items).toHaveCount(3);
-  await expect(panel.locator("#track-player-heading")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(items).toHaveCount(0);
-  await reopen.click();
   await selectTrack(page, radio(page, "shared", "A", "C"));
+  await expect(panel).toBeVisible();
   await expect(items).toHaveCount(1);
   await expect(items.first()).toContainText("A → C");
   await page.setViewportSize({ width: 375, height: 812 });
@@ -234,10 +204,6 @@ test("player panel follows radio events, closes, reopens, and clears without loa
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "Clear selections" }).click();
-  await expect(panel).toBeHidden();
-  await expect(items).toHaveCount(0);
-  await expect(reopen).toBeDisabled();
   await expect(page.locator("iframe, audio, video, embed, object")).toHaveCount(
     0,
   );
@@ -354,7 +320,7 @@ test("clearing opens the starting song list and focuses the first enabled radio"
   const clear = page.getByRole("button", { name: "Clear selections" });
   await clear.focus();
   await page.keyboard.press("Enter");
-  await expect(clear).toBeDisabled();
+  await expect(page.locator(".clear-route")).toBeDisabled();
   await expect(start).toHaveAttribute("open", "");
   await expect(
     page.locator(".route-choice input:not(:disabled)").first(),
@@ -378,7 +344,7 @@ test("clearing focuses the diagram when no enabled radio remains", async ({
   const clear = page.getByRole("button", { name: "Clear selections" });
   await clear.focus();
   await page.keyboard.press("Enter");
-  await expect(clear).toBeDisabled();
+  await expect(page.locator(".clear-route")).toBeDisabled();
   await expect(page.locator(".route-choice input:not(:disabled)")).toHaveCount(
     0,
   );

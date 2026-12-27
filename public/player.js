@@ -17,11 +17,8 @@ globalThis.musicRoutesPlayer = {
 const trackPlayer = document.querySelector("#track-player");
 if (trackPlayer) {
   const items = trackPlayer.querySelector(".player-items");
-  const heading = trackPlayer.querySelector("#track-player-heading");
   const status = trackPlayer.querySelector(".player-status");
-  const reopen = document.querySelector(".show-route-player");
   let selection = { tracks: [], complete: false };
-  let selectionControl;
 
   function disposeCard(item) {
     // Detached audio can keep playing, so stop and release it explicitly.
@@ -134,41 +131,12 @@ if (trackPlayer) {
       }
       items.insertBefore(item, items.children[index] ?? null);
     }
-    reopen.disabled = selection.tracks.length === 0;
     trackPlayer.hidden = selection.tracks.length === 0;
-    reopen.setAttribute("aria-expanded", String(!trackPlayer.hidden));
     status.textContent = `${selection.tracks.length} ${selection.tracks.length === 1 ? "track" : "tracks"} selected${selection.complete ? " · Route complete" : ""}.`;
   }
 
   document.addEventListener("route-selection-change", (event) => {
     selection = event.detail;
-    const active = document.activeElement;
-    if (active?.matches(".route-choice input")) selectionControl = active;
     renderSelection();
-  });
-
-  function closePlayer() {
-    // Removing child content also tears down any documents added to these slots.
-    for (const item of Array.from(items.children)) disposeCard(item);
-    trackPlayer.hidden = true;
-    reopen.setAttribute("aria-expanded", "false");
-    const details = selectionControl?.closest("details");
-    if (selectionControl && !selectionControl.disabled && details?.open)
-      selectionControl.focus();
-    else reopen.focus();
-  }
-
-  trackPlayer
-    .querySelector(".close-player")
-    .addEventListener("click", closePlayer);
-  trackPlayer.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closePlayer();
-    }
-  });
-  reopen.addEventListener("click", () => {
-    renderSelection();
-    heading.focus();
   });
 }

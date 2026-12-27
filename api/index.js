@@ -40,14 +40,14 @@ app.get("/go", function (req, res) {
     return res.send("Missing start or end. Please try again.");
   }
 
-  const start = resolveMusician(req.query.startId, req.query.start);
+  const start = individualsById.get(req.query.start);
   if (!start) {
     return res.send(
       `Could not find <b>${escape(req.query.start)}</b>. Sorry! The data set is limited.`,
     );
   }
 
-  const end = resolveMusician(req.query.endId, req.query.end);
+  const end = individualsById.get(req.query.end);
   if (!end) {
     return res.send(
       `Could not find <b>${escape(req.query.end)}</b>. Sorry! The data set is limited.`,
@@ -55,7 +55,7 @@ app.get("/go", function (req, res) {
   }
 
   const worker = new Worker(path.join(__dirname, "..", "route-worker.js"), {
-    workerData: { start: start.ref, end: end.ref },
+    workerData: { start: start._id, end: end._id },
   });
   let finished = false;
   const timeout = setTimeout(
@@ -82,16 +82,11 @@ app.get("/go", function (req, res) {
     if (finished) return;
     cleanup();
     res.send(
-      renderRoutes(graph, start.ref, end.ref, allIndividuals, allTracks),
+      renderRoutes(graph, start._id, end._id, allIndividuals, allTracks),
     );
   });
   res.once("close", cleanup);
 });
-
-function resolveMusician(id, name) {
-  const individual = individualsById.get(id ?? name);
-  return individual && { ref: individual._id };
-}
 
 const port = process.env.PORT || 8080;
 app.listen(port, (err) => {

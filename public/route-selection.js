@@ -1,7 +1,7 @@
 "use strict";
 
-const routeSelection = document.querySelector("#selected-route");
-if (routeSelection) {
+const routeSelection = document.querySelector(".route-diagram[data-steps]");
+if (routeSelection && Number(routeSelection.dataset.steps) > 0) {
   const inputs = Array.from(document.querySelectorAll(".route-choice input"));
   const nodes = new Map(
     Array.from(document.querySelectorAll("[data-node]"), (node) => [
@@ -10,9 +10,33 @@ if (routeSelection) {
     ]),
   );
   const steps = Number(routeSelection.dataset.steps);
-  const status = routeSelection.querySelector(".route-selection-status");
-  const clear = routeSelection.querySelector(".clear-route");
+  const status = document.querySelector(".route-selection-status");
+  const clear = document.querySelector(".clear-route");
+  const restoreStatus = document.querySelector(".route-restore-status");
   let selected = [];
+
+  function updateShareUrl() {
+    const url = new URL(window.location.href);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (selected.length) {
+      fragment.set(
+        "playlist",
+        JSON.stringify({
+          v: 1,
+          steps: selected.map((input) => [
+            input.dataset.trackId,
+            input.dataset.from.slice("individual:".length),
+            input.dataset.to.slice("individual:".length),
+          ]),
+        }),
+      );
+    } else {
+      fragment.delete("playlist");
+    }
+    url.hash = fragment.toString();
+    if (url.href !== window.location.href)
+      window.history.replaceState(window.history.state, "", url.href);
+  }
 
   const missingEmbedDialog = document.querySelector("#missing-embed-dialog");
   let pendingInput;
@@ -70,6 +94,7 @@ if (routeSelection) {
       : nextAvailable
         ? `${selected.length} of ${steps} songs selected. Choose a song in column ${selected.length + 1}.`
         : `${selected.length} of ${steps} songs selected. No connected songs are available for the next step; try another branch.`;
+    updateShareUrl();
     document.dispatchEvent(
       new CustomEvent("route-selection-change", {
         detail: { tracks, complete },
@@ -78,6 +103,7 @@ if (routeSelection) {
   }
 
   function commitSelection(input) {
+    restoreStatus.textContent = "";
     const step = Number(input.dataset.step);
     selected[step] = input;
     for (let i = step + 1; i < selected.length; i++) {
@@ -139,6 +165,7 @@ if (routeSelection) {
     });
   }
   clear.addEventListener("click", () => {
+    restoreStatus.textContent = "";
     selected = [];
     update();
     const first = inputs.find((input) => !input.disabled);
@@ -150,6 +177,70 @@ if (routeSelection) {
       document.querySelector(".route-scroll")?.focus();
     }
   });
-  routeSelection.hidden = false;
-  update();
+  function restoreSelections() {
+    pendingInput = undefined;
+    if (missingEmbedDialog.open) missingEmbedDialog.close();
+    selected = [];
+    restoreStatus.textContent = "";
+    const saved = new URLSearchParams(window.location.hash.slice(1)).get(
+      "playlist",
+    );
+    if (saved !== null) {
+      try {
+        if (saved.length > 32768) throw new Error("Route URL too long");
+        const payload = JSON.parse(saved);
+        if (
+          payload?.v !== 1 ||
+          !Array.isArray(payload.steps) ||
+          payload.steps.length > 1000 ||
+          !payload.steps.every(
+            (step) =>
+              Array.isArray(step) &&
+              step.length === 3 &&
+              step.every((value) => typeof value === "string"),
+          )
+        ) {
+          throw new Error("Invalid saved route");
+        }
+        for (const [index, [trackId, from, to]] of payload.steps.entries()) {
+          const expectedFrom =
+            index === 0
+              ? routeSelection.dataset.start
+              : selected[index - 1].dataset.to;
+          const input = inputs.find(
+            (input) =>
+              Number(input.dataset.step) === index &&
+              input.dataset.trackId === trackId &&
+              input.dataset.from === `individual:${from}` &&
+              input.dataset.to === `individual:${to}` &&
+              input.dataset.from === expectedFrom,
+          );
+          if (!input) break;
+          selected.push(input);
+        }
+        if (selected.length !== payload.steps.length) {
+          restoreStatus.textContent = `Restored ${selected.length} ${selected.length === 1 ? "selection" : "selections"}. Some saved choices are no longer available in this route; choose new songs to continue.`;
+        }
+      } catch {
+        selected = [];
+        restoreStatus.textContent =
+          "Could not restore the saved playlist. You can select a new route below.";
+      }
+    }
+    for (const input of selected) {
+      const details = input.closest("details");
+      if (details) details.open = true;
+    }
+    if (selected.length) {
+      const next = nodes
+        .get(selected[selected.length - 1].dataset.to)
+        .querySelector("details");
+      if (next) next.open = true;
+    }
+    // Restore only choices present in the current graph, never URLs or markup.
+    update();
+  }
+
+  window.addEventListener("hashchange", restoreSelections);
+  restoreSelections();
 }

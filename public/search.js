@@ -24,7 +24,8 @@ function setupField(input, musicians) {
   list.hidden = true;
   const selectedId = document.createElement("input");
   selectedId.type = "hidden";
-  selectedId.name = `${input.name}Id`;
+  selectedId.name = input.name;
+  input.removeAttribute("name");
   selectedId.disabled = true;
   input.after(list, selectedId);
   input.setAttribute("role", "combobox");
@@ -129,5 +130,5 @@ function setupField(input, musicians) {
 }
 
 setupSearch().catch(() => {
-  // Keep name-only submission available if suggestions cannot be loaded.
+  // Keep exact-ID submission available if suggestions cannot be loaded.
 });
