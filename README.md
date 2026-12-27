@@ -13,6 +13,12 @@ don't know. Pull requests to do that are, of course, welcome.
 
 Run `npm start` (after you've done `npm install` one time) to run a webserver (default localhost port 8080).
 
+Track links and route choices require valid, absolute HTTPS URLs without
+credentials. An HTTP-only track remains visible as text but cannot be selected
+unless it has a valid HTTPS `embedUrl` fallback. URLs are not automatically
+upgraded or rewritten in the source dataset. The app shares this URL policy
+between server rendering and browser controls in `public/url-policy.js`.
+
 On a results page, use the radio controls to select one linked song per column.
 Each choice specifies the next musician. Later columns enable only connected
 choices; changing a branch clears incompatible later choices. The selected-route

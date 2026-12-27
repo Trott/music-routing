@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { createRouteFinder } = require("../../lib/route-graph");
 const { renderRoutes } = require("../../lib/render-routes");
 
-test("disables route choices only when both URL fields are absent or blank", async ({
+test("requires a valid credential-free HTTPS URL for route choices and external links", async ({
   page,
 }) => {
   const tracks = [
@@ -12,6 +12,25 @@ test("disables route choices only when both URL fields are absent or blank", asy
     {
       _id: "embed",
       names: ["Embed URL"],
+      embedUrl: "https://example.com/player",
+    },
+    { _id: "http", names: ["Insecure track"], url: "http://example.com/track" },
+    {
+      _id: "http-embed",
+      names: ["Insecure embed"],
+      embedUrl: "http://example.com/player",
+    },
+    { _id: "invalid", names: ["Invalid link"], url: "javascript:alert(1)" },
+    {
+      _id: "credentials",
+      names: ["Credentials"],
+      url: "https://user:pass@example.com/track",
+    },
+    { _id: "relative", names: ["Relative link"], url: "/track" },
+    {
+      _id: "fallback",
+      names: ["Secure fallback"],
+      url: "http://example.com/track",
       embedUrl: "https://example.com/player",
     },
   ].map((track) => ({ artists: [], releases: [], ...track }));
@@ -43,7 +62,32 @@ test("disables route choices only when both URL fields are absent or blank", asy
     "https://example.com/track",
   );
   await expect(choice("Embed URL")).toBeEnabled();
+  for (const name of [
+    "Insecure track",
+    "Insecure embed",
+    "Invalid link",
+    "Credentials",
+    "Relative link",
+  ]) {
+    await expect(choice(name)).toBeDisabled();
+    await expect(
+      page
+        .locator(".connecting-songs li")
+        .filter({ has: page.locator("strong", { hasText: name }) })
+        .locator("strong a"),
+    ).toHaveCount(0);
+  }
+  await expect(choice("Secure fallback")).toBeEnabled();
   await expect(page.locator(".show-player")).toHaveCount(0);
   await expect(page.locator("#track-player")).toBeHidden();
+  await expect(page.locator("iframe, audio, video")).toHaveCount(0);
+  await choice("Secure fallback").check();
+  const selectedLink = page.locator(".player-items a");
+  await expect(selectedLink).toHaveAttribute(
+    "href",
+    "https://example.com/player",
+  );
+  await expect(selectedLink).toHaveAttribute("target", "_blank");
+  await expect(selectedLink).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.locator("iframe, audio, video")).toHaveCount(0);
 });
