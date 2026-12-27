@@ -66,7 +66,7 @@ async function silentPlayback(audio) {
   });
 }
 
-test("MP3 selections skip confirmation and locally fulfilled audio cleans up on switch, close and clear", async ({
+test("MP3 selections skip confirmation and locally fulfilled audio cleans up on switch and clear", async ({
   page,
 }) => {
   const external = [];
@@ -113,14 +113,14 @@ test("MP3 selections skip confirmation and locally fulfilled audio cleans up on 
   await expect(audio).toHaveAttribute("src", tracks[1].url);
   await silentPlayback(audio);
   const second = await audio.elementHandle();
-  await page.getByRole("button", { name: "Close player panel" }).click();
+  await page.getByRole("button", { name: "Clear selections" }).click();
   expect(
     await second.evaluate(
       (element) =>
         !element.isConnected && element.paused && !element.hasAttribute("src"),
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "Show selected tracks" }).click();
+  await choose(page, "other");
   await expect(audio).toHaveAttribute("src", tracks[1].url);
   await audio.evaluate((element) => element.dispatchEvent(new Event("error")));
   await expect(page.locator(".player-placeholder").first()).toContainText(

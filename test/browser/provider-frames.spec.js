@@ -70,7 +70,7 @@ for (const [provider, base] of [
   ["Bandcamp", "https://bandcamp.com/EmbeddedPlayer/"],
   ["Spotify", "https://open.spotify.com/embed/track/"],
 ]) {
-  test(`${provider} frames are created, retained, removed, and recreated using local responses`, async ({
+  test(`${provider} frames are created, retained, cleared, and recreated using local responses`, async ({
     page,
     context,
   }) => {
@@ -121,7 +121,7 @@ for (const [provider, base] of [
     await expect(second.frame.locator("#state")).toHaveText("second state");
     expect(requests.filter((url) => url === urls[2])).toHaveLength(1);
     const alternative = await loadedFrame(player(page, "alternative"));
-    await page.getByRole("button", { name: "Close player panel" }).click();
+    await page.getByRole("button", { name: "Clear selections" }).click();
     await expect(page.locator(".player-items iframe")).toHaveCount(0);
     expect(
       await second.element.evaluate((element) => element.isConnected),
@@ -130,7 +130,8 @@ for (const [provider, base] of [
       await alternative.element.evaluate((element) => element.isConnected),
     ).toBe(false);
 
-    await page.getByRole("button", { name: "Show selected tracks" }).click();
+    await choice(page, "alternative").check();
+    await choice(page, "second").check();
     const reopenedAlternative = await loadedFrame(player(page, "alternative"));
     const reopenedSecond = await loadedFrame(player(page, "second"));
     expect(requests.filter((url) => url === urls[1])).toHaveLength(2);
