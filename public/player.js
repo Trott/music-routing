@@ -1,6 +1,10 @@
 "use strict";
 
-const embeddableDomains = ["open.spotify.com", "bandcamp.com"];
+const embeddableDomains = [
+  "bandcamp.com",
+  "open.spotify.com",
+  "www.youtube.com",
+];
 
 const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
 

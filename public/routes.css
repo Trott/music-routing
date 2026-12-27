@@ -221,6 +221,9 @@
 .player-placeholder iframe[src^="https://open.spotify.com/"] {
   height: 152px;
 }
+.player-placeholder iframe[src^="https://www.youtube.com/"] {
+  height: 200px;
+}
 .player-items > li {
   flex: 0 0 400px;
   max-width: 100%;
