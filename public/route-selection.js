@@ -15,7 +15,11 @@ if (routeSelection) {
   let selected = [];
 
   function hasLink(input) {
-    return Boolean(input.dataset.url?.trim() || input.dataset.embedUrl?.trim());
+    const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
+    return Boolean(
+      parseSafeHttpsUrl(input.dataset.url) ||
+      parseSafeHttpsUrl(input.dataset.embedUrl),
+    );
   }
 
   function describe(input) {

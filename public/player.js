@@ -2,16 +2,7 @@
 
 const embeddableDomains = ["open.spotify.com", "bandcamp.com"];
 
-const parseSafeHttpsUrl = (value) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password
-      ? url
-      : null;
-  } catch {
-    return null;
-  }
-};
+const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
 
 const trackPlayer = document.querySelector("#track-player");
 if (trackPlayer) {

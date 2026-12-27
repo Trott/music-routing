@@ -9,7 +9,7 @@ function credits(songs) {
   );
 }
 
-test("links track titles only for valid HTTP(S) URLs and escapes both URL and title", () => {
+test("links track titles only for valid HTTPS URLs without credentials and escapes both URL and title", () => {
   const graph = createRouteFinder(credits({ song: ["A", "B"] }))("A", "B");
   const individuals = ["A", "B"].map((_id) => ({ _id, names: [_id] }));
   for (const url of [
@@ -21,7 +21,9 @@ test("links track titles only for valid HTTP(S) URLs and escapes both URL and ti
     "data:text/html,test",
     "https://",
     "https://example.com/watch?v=1&t=30",
-    'http://example.com/?name="test"',
+    'https://example.com/?name="test"',
+    "http://example.com/track",
+    "https://user:password@example.com/track",
   ]) {
     const html = renderRoutes(graph, "A", "B", individuals, [
       {
@@ -33,7 +35,7 @@ test("links track titles only for valid HTTP(S) URLs and escapes both URL and ti
       },
     ]);
     const title = html.match(/<li><strong>(.*?)<\/strong>/)[1];
-    if (url?.startsWith("http") && url !== "https://") {
+    if (url?.startsWith("https://example.com/")) {
       assert.match(title, /^<a href="/);
       assert.match(title, /target="_blank" rel="noopener noreferrer"/);
       assert.match(title, />Song &lt;title&gt;<\/a>$/);
