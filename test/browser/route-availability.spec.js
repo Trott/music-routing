@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { createRouteFinder } = require("../../lib/route-graph");
 const { renderRoutes } = require("../../lib/render-routes");
 
-test("requires a valid credential-free HTTPS URL for route choices and external links", async ({
+test("allows unlinked route choices while keeping external links HTTPS-only", async ({
   page,
 }) => {
   const tracks = [
@@ -54,8 +54,8 @@ test("requires a valid credential-free HTTPS URL for route choices and external 
       .locator(".connecting-songs li")
       .filter({ has: page.locator("strong", { hasText: name }) })
       .getByRole("radio");
-  await expect(choice("Missing URLs")).toBeDisabled();
-  await expect(choice("Blank URLs")).toBeDisabled();
+  await expect(choice("Missing URLs")).toBeEnabled();
+  await expect(choice("Blank URLs")).toBeEnabled();
   await expect(choice("Track URL")).toBeEnabled();
   await expect(choice("Track URL")).toHaveAttribute(
     "data-url",
@@ -69,7 +69,7 @@ test("requires a valid credential-free HTTPS URL for route choices and external 
     "Credentials",
     "Relative link",
   ]) {
-    await expect(choice(name)).toBeDisabled();
+    await expect(choice(name)).toBeEnabled();
     await expect(
       page
         .locator(".connecting-songs li")
@@ -82,6 +82,7 @@ test("requires a valid credential-free HTTPS URL for route choices and external 
   await expect(page.locator("#track-player")).toBeHidden();
   await expect(page.locator("iframe, audio, video")).toHaveCount(0);
   await choice("Secure fallback").check();
+  await page.getByRole("button", { name: "Keep empty slot" }).click();
   const selectedLink = page.locator(".player-items a");
   await expect(selectedLink).toHaveAttribute(
     "href",

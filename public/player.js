@@ -8,6 +8,12 @@ const embeddableDomains = [
 
 const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
 
+// Availability metadata for selection prompts; this check loads no media.
+globalThis.musicRoutesPlayer = {
+  hasEmbed: (value) =>
+    embeddableDomains.includes(parseSafeHttpsUrl(value)?.hostname),
+};
+
 const trackPlayer = document.querySelector("#track-player");
 if (trackPlayer) {
   const items = trackPlayer.querySelector(".player-items");
