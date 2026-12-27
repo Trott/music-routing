@@ -143,6 +143,8 @@ test("rendering escapes names and metadata and includes arrows, all tracks and i
   assert.match(html, /<i>Release &lt;title&gt;<\/i>/);
   assert.match(html, /data-next=/);
   assert.match(html, /routes.js/);
+  assert.ok(!html.includes('class="show-player"'));
+  assert.ok(html.includes('src="/player.js"'));
   assert.equal((html.match(/data-node=/g) ?? []).length, 2);
   assert.ok(!html.includes('data-node="track:'));
   assert.match(html, /<h3>To B · 2 songs<\/h3>/);

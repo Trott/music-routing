@@ -112,16 +112,84 @@
   stroke-width: 1.5;
 }
 
-.show-player {
+.route-choice {
   margin-top: 0.5rem;
+  font-size: 0.9rem;
   cursor: pointer;
 }
-.show-player:disabled {
+.route-choice:not([hidden]) {
+  display: block;
+}
+.route-choice:has(input:disabled) {
+  color: #64748b;
   cursor: not-allowed;
 }
-.track-player {
-  margin: 1rem 0;
+.route-choice input {
+  accent-color: #0d47a1;
+}
+.route-choice:has(input:focus-visible) {
+  outline: 2px solid #2196f3;
+  outline-offset: 3px;
+}
+.route-chosen {
+  background: #edf6ff;
+}
+.route-unavailable {
+  border-left-color: #a9bdd2;
+}
+.selected-route {
+  border: 1px solid #a9bdd2;
+  border-radius: 0.5rem;
   padding: 1rem;
+  margin: 1rem 0;
+  background: #f7f9fc;
+  overflow-wrap: anywhere;
+}
+.selected-route-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.selected-route h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+.selected-route-list {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0;
+  list-style: none;
+}
+.selected-route-list li {
+  flex: 0 0 240px;
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid #ccd5df;
+  border-radius: 0.5rem;
+  background: white;
+}
+.selected-route-list h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.clear-route {
+  cursor: pointer;
+}
+.clear-route:disabled {
+  cursor: default;
+}
+
+.route-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.track-player {
+  padding: 1rem;
+  margin: 1rem 0;
   border: 1px solid #a9bdd2;
   border-radius: 0.5rem;
   background: #f7f9fc;
@@ -130,23 +198,30 @@
 .track-player-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-}
-.track-player h2,
-.track-player h3 {
-  margin: 0 0 0.5rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 .track-player h2 {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  margin: 0;
 }
 .player-placeholder {
   margin: 1rem 0;
   padding: 1rem;
   border: 1px dashed #a9bdd2;
-  background: white;
+  background: #f7f9fc;
 }
-.track-player button {
+.player-placeholder iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+}
+.track-player button,
+.show-route-player {
   cursor: pointer;
+}
+.show-route-player:disabled {
+  cursor: default;
 }

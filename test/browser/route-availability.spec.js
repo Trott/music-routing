@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { createRouteFinder } = require("../../lib/route-graph");
 const { renderRoutes } = require("../../lib/render-routes");
 
-test("disables player buttons only when both URL fields are absent or blank", async ({
+test("disables route choices only when both URL fields are absent or blank", async ({
   page,
 }) => {
   const tracks = [
@@ -30,19 +30,20 @@ test("disables player buttons only when both URL fields are absent or blank", as
   );
   await page.goto("/go?start=A&end=B");
   await page.locator("summary").click();
-  const button = (name) =>
+  const choice = (name) =>
     page
       .locator(".connecting-songs li")
       .filter({ has: page.locator("strong", { hasText: name }) })
-      .getByRole("button");
-  await expect(button("Missing URLs")).toBeDisabled();
-  await expect(button("Blank URLs")).toBeDisabled();
-  await expect(button("Track URL")).toBeEnabled();
-  await expect(button("Track URL")).toHaveAttribute(
+      .getByRole("radio");
+  await expect(choice("Missing URLs")).toBeDisabled();
+  await expect(choice("Blank URLs")).toBeDisabled();
+  await expect(choice("Track URL")).toBeEnabled();
+  await expect(choice("Track URL")).toHaveAttribute(
     "data-url",
     "https://example.com/track",
   );
-  await expect(button("Embed URL")).toBeEnabled();
+  await expect(choice("Embed URL")).toBeEnabled();
+  await expect(page.locator(".show-player")).toHaveCount(0);
   await expect(page.locator("#track-player")).toBeHidden();
   await expect(page.locator("iframe, audio, video")).toHaveCount(0);
 });
