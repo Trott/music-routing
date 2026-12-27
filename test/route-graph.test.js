@@ -35,6 +35,7 @@ test("links track titles only for valid HTTP(S) URLs and escapes both URL and ti
     const title = html.match(/<li><strong>(.*?)<\/strong>/)[1];
     if (url?.startsWith("http") && url !== "https://") {
       assert.match(title, /^<a href="/);
+      assert.match(title, /target="_blank" rel="noopener noreferrer"/);
       assert.match(title, />Song &lt;title&gt;<\/a>$/);
       if (url.includes("&")) assert.ok(title.includes("&amp;"));
       if (url.includes('"')) assert.ok(title.includes("&quot;"));

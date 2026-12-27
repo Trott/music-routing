@@ -137,6 +137,12 @@ test("draws all branches and keeps arrows aligned after song toggles and resizin
     songs.getByRole("link", { name: "Song bd0", exact: true }),
   ).toHaveAttribute("href", "https://example.com/watch?v=1&t=30");
   await expect(
+    songs.getByRole("link", { name: "Song bd0", exact: true }),
+  ).toHaveAttribute("target", "_blank");
+  await expect(
+    songs.getByRole("link", { name: "Song bd0", exact: true }),
+  ).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(
     songs.locator("li").filter({ hasText: "Song bd1" }).locator("a"),
   ).toHaveCount(0);
   // Ensure the fixture actually moved cards, so stale initial paths cannot pass.
