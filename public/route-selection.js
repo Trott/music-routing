@@ -71,7 +71,6 @@ if (routeSelection) {
       : nextAvailable
         ? `${selected.length} of ${steps} songs selected. Choose a song in column ${selected.length + 1}.`
         : `${selected.length} of ${steps} songs selected. No linked songs are available for the next step; try another branch.`;
-    // Metadata only: selection never invokes the player or loads media.
     document.dispatchEvent(
       new CustomEvent("route-selection-change", {
         detail: { tracks, complete },
