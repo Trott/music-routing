@@ -125,7 +125,10 @@ if (routeSelection) {
     input.closest("label").hidden = false;
     input.addEventListener("change", () => {
       if (input.disabled || !input.checked) return;
-      if (!globalThis.musicRoutesPlayer.hasEmbed(input.dataset.embedUrl)) {
+      if (
+        !globalThis.musicRoutesPlayer.hasEmbed(input.dataset.embedUrl) &&
+        !globalThis.musicRoutesUrls.isDirectMp3Url(input.dataset.url)
+      ) {
         pendingInput = input;
         missingEmbedDialog.querySelector(".missing-embed-title").textContent =
           describe(input).title;

@@ -218,6 +218,12 @@
   max-width: 100%;
   border: 0;
 }
+.player-placeholder audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
 .player-placeholder iframe[src^="https://open.spotify.com/"] {
   height: 152px;
 }

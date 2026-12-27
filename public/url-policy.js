@@ -13,7 +13,12 @@
     }
   };
 
-  const policy = { parseSafeHttpsUrl };
+  const isDirectMp3Url = (value) => {
+    const url = parseSafeHttpsUrl(value);
+    return Boolean(url && /\.mp3$/i.test(url.pathname));
+  };
+
+  const policy = { parseSafeHttpsUrl, isDirectMp3Url };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = policy;
   } else {

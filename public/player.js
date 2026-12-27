@@ -6,7 +6,7 @@ const embeddableDomains = [
   "www.youtube.com",
 ];
 
-const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
+const { parseSafeHttpsUrl, isDirectMp3Url } = globalThis.musicRoutesUrls;
 
 // Availability metadata for selection prompts; this check loads no media.
 globalThis.musicRoutesPlayer = {
@@ -22,6 +22,17 @@ if (trackPlayer) {
   const reopen = document.querySelector(".show-route-player");
   let selection = { tracks: [], complete: false };
   let selectionControl;
+
+  function disposeCard(item) {
+    // Detached audio can keep playing, so stop and release it explicitly.
+    for (const audio of item.querySelectorAll("audio")) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.querySelectorAll("source").forEach((source) => source.remove());
+      audio.load();
+    }
+    item.remove();
+  }
 
   function renderSelection() {
     const inputs = Array.from(document.querySelectorAll(".route-choice input"));
@@ -52,7 +63,7 @@ if (trackPlayer) {
     );
     const wanted = new Set(entries.map((entry) => entry.key));
     for (const item of Array.from(items.children)) {
-      if (!wanted.has(item.dataset.selectionKey)) item.remove();
+      if (!wanted.has(item.dataset.selectionKey)) disposeCard(item);
     }
     for (const [index, { track, input, key }] of entries.entries()) {
       const retained = existing.get(key);
@@ -92,6 +103,20 @@ if (trackPlayer) {
           "autoplay; encrypted-media; fullscreen; picture-in-picture";
         iframe.allowFullscreen = true;
         slot.appendChild(iframe);
+      } else if (isDirectMp3Url(input?.dataset.url)) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.setAttribute("aria-label", track.title);
+        audio.src = input.dataset.url;
+        const message = document.createElement("p");
+        message.textContent =
+          "Use the audio controls to listen, or open the track in a new tab.";
+        audio.addEventListener("error", () => {
+          message.textContent =
+            "Audio could not be loaded. Use the track link instead.";
+        });
+        slot.append(audio, message);
       } else {
         slot.textContent = "No player loaded.";
       }
@@ -124,7 +149,7 @@ if (trackPlayer) {
 
   function closePlayer() {
     // Removing child content also tears down any documents added to these slots.
-    items.replaceChildren();
+    for (const item of Array.from(items.children)) disposeCard(item);
     trackPlayer.hidden = true;
     reopen.setAttribute("aria-expanded", "false");
     const details = selectionControl?.closest("details");
