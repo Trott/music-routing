@@ -111,3 +111,42 @@
   stroke: #627c96;
   stroke-width: 1.5;
 }
+
+.show-player {
+  margin-top: 0.5rem;
+  cursor: pointer;
+}
+.show-player:disabled {
+  cursor: not-allowed;
+}
+.track-player {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #a9bdd2;
+  border-radius: 0.5rem;
+  background: #f7f9fc;
+  overflow-wrap: anywhere;
+}
+.track-player-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.track-player h2,
+.track-player h3 {
+  margin: 0 0 0.5rem;
+}
+.track-player h2 {
+  font-size: 1.1rem;
+}
+.player-placeholder {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px dashed #a9bdd2;
+  background: white;
+}
+.track-player button {
+  cursor: pointer;
+}
