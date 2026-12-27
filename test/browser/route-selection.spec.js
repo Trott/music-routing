@@ -42,6 +42,13 @@ const radio = (page, track, from, to) =>
     `.route-choice input[data-track-id="${track}"][data-from="individual:${from}"][data-to="individual:${to}"]`,
   );
 
+async function selectTrack(page, input) {
+  await input.check();
+  const dialog = page.locator("#missing-embed-dialog");
+  if (await dialog.isVisible())
+    await dialog.getByRole("button", { name: "Keep empty slot" }).click();
+}
+
 async function open(page, html = fixture()) {
   await page.route("**/go?*", (route) =>
     route.fulfill({ contentType: "text/html", body: html }),
@@ -71,18 +78,19 @@ test("selects one connected song per step and preserves only compatible later ch
   await expect(list).toHaveCount(0);
   await expect(radio(page, "shared", "A", "B")).toBeEnabled();
   await expect(radio(page, "shared", "A", "C")).toBeEnabled();
-  await expect(radio(page, "unlinked", "A", "B")).toBeDisabled();
+  await expect(radio(page, "unlinked", "A", "B")).toBeEnabled();
   await expect(radio(page, "bd", "B", "D")).toBeDisabled();
   await expect(radio(page, "df", "D", "F")).toBeDisabled();
   await radio(page, "shared", "A", "B").focus();
   await page.keyboard.press("Space");
+  await page.getByRole("button", { name: "Keep empty slot" }).click();
   await expect(radio(page, "shared", "A", "B")).toBeChecked();
   await expect(radio(page, "bd", "B", "D")).toBeEnabled();
   await expect(radio(page, "ce", "C", "E")).toBeDisabled();
-  await radio(page, "bd", "B", "D").check();
+  await selectTrack(page, radio(page, "bd", "B", "D"));
   await expect(radio(page, "df", "D", "F")).toBeEnabled();
   await expect(radio(page, "ef", "E", "F")).toBeDisabled();
-  await radio(page, "df", "D", "F").check();
+  await selectTrack(page, radio(page, "df", "D", "F"));
   await expect(list).toHaveCount(3);
   await expect(page.locator(".route-selection-status")).toHaveText(
     "Route complete: 3 songs selected.",
@@ -95,19 +103,19 @@ test("selects one connected song per step and preserves only compatible later ch
   expect(await page.evaluate(() => window.routeState.complete)).toBe(true);
   await expect(list.locator("i")).toHaveCount(3);
 
-  await radio(page, "alternative", "A", "B").check();
+  await selectTrack(page, radio(page, "alternative", "A", "B"));
   await expect(list).toHaveCount(3);
   await expect(list.first()).toContainText("Alternative <song>");
   await expect(list.locator("song")).toHaveCount(0);
   await expect(radio(page, "bd", "B", "D")).toBeChecked();
-  await radio(page, "shared", "A", "C").check();
+  await selectTrack(page, radio(page, "shared", "A", "C"));
   await expect(list).toHaveCount(1);
   await expect(radio(page, "bd", "B", "D")).not.toBeChecked();
   await expect(radio(page, "bd", "B", "D")).toBeDisabled();
   await expect(radio(page, "ce", "C", "E")).toBeEnabled();
   await expect(radio(page, "df", "D", "F")).toBeDisabled();
-  await radio(page, "ce", "C", "E").check();
-  await radio(page, "ef", "E", "F").check();
+  await selectTrack(page, radio(page, "ce", "C", "E"));
+  await selectTrack(page, radio(page, "ef", "E", "F"));
   expect(
     await page.evaluate(() =>
       window.routeState.tracks.map((track) => [track.from, track.to]),
@@ -137,16 +145,20 @@ test("selects one connected song per step and preserves only compatible later ch
   expect(errors).toEqual([]);
 });
 
-test("explains when a connected step has no linked songs available", async ({
+test("allows completing a route with a confirmed empty final slot", async ({
   page,
 }) => {
   await open(page, fixture(true));
-  await radio(page, "shared", "A", "B").check();
-  await radio(page, "bd", "B", "D").check();
-  await expect(radio(page, "df", "D", "F")).toBeDisabled();
+  await selectTrack(page, radio(page, "shared", "A", "B"));
+  await selectTrack(page, radio(page, "bd", "B", "D"));
+  await expect(radio(page, "df", "D", "F")).toBeEnabled();
+  await selectTrack(page, radio(page, "df", "D", "F"));
   await expect(page.locator(".route-selection-status")).toContainText(
-    "No linked songs are available for the next step",
+    "Route complete",
   );
+  await expect(
+    page.locator(".player-items > li").last().locator(".player-placeholder"),
+  ).toHaveText("No player loaded.");
 });
 
 test("player panel follows radio events, closes, reopens, and clears without loading media", async ({
@@ -165,7 +177,7 @@ test("player panel follows radio events, closes, reopens, and clears without loa
   const reopen = page.getByRole("button", { name: "Show selected tracks" });
   await expect(panel).toBeHidden();
   await expect(reopen).toBeDisabled();
-  await radio(page, "shared", "A", "B").check();
+  await selectTrack(page, radio(page, "shared", "A", "B"));
   await expect(panel).toBeVisible();
   await expect(items).toHaveCount(1);
   await expect(items.first()).toHaveAttribute("data-track-id", "shared");
@@ -177,7 +189,7 @@ test("player panel follows radio events, closes, reopens, and clears without loa
     "rel",
     "noopener noreferrer",
   );
-  await radio(page, "bd", "B", "D").check();
+  await selectTrack(page, radio(page, "bd", "B", "D"));
   await expect(items).toHaveCount(2);
   const bounds = await items.evaluateAll((elements) =>
     elements.map((element) => {
@@ -187,7 +199,7 @@ test("player panel follows radio events, closes, reopens, and clears without loa
   );
   expect(bounds[1].x).toBeGreaterThan(bounds[0].x);
   expect(bounds[1].y).toBe(bounds[0].y);
-  await radio(page, "df", "D", "F").check();
+  await selectTrack(page, radio(page, "df", "D", "F"));
   await expect(items).toHaveCount(3);
   await expect(panel.locator(".player-status")).toContainText("Route complete");
   // Simulate local content in a slot to verify cleanup, without external requests.
@@ -213,7 +225,7 @@ test("player panel follows radio events, closes, reopens, and clears without loa
   await expect(panel).toBeHidden();
   await expect(items).toHaveCount(0);
   await reopen.click();
-  await radio(page, "shared", "A", "C").check();
+  await selectTrack(page, radio(page, "shared", "A", "C"));
   await expect(items).toHaveCount(1);
   await expect(items.first()).toContainText("A → C");
   await page.setViewportSize({ width: 375, height: 812 });
@@ -242,7 +254,7 @@ test("keeps unchanged local frame state across additions and compatible replacem
       external.push(request.url());
   });
   await open(page);
-  await radio(page, "shared", "A", "B").check();
+  await selectTrack(page, radio(page, "shared", "A", "B"));
   const items = page.locator(".player-items > li");
   const firstCard = await items.first().elementHandle();
   const frame = await items
@@ -266,18 +278,18 @@ test("keeps unchanged local frame state across additions and compatible replacem
     element.contentDocument.getElementById("state").textContent =
       "preserved state";
   });
-  await radio(page, "bd", "B", "D").check();
+  await selectTrack(page, radio(page, "bd", "B", "D"));
   expect(await firstCard.evaluate((element) => element.isConnected)).toBe(true);
   expect(
     await frame.evaluate(
       (element) => element.contentDocument.getElementById("state").textContent,
     ),
   ).toBe("preserved state");
-  await radio(page, "df", "D", "F").check();
+  await selectTrack(page, radio(page, "df", "D", "F"));
   const secondCard = await items.nth(1).elementHandle();
   const thirdCard = await items.nth(2).elementHandle();
   await expect(items).toHaveCount(3);
-  await radio(page, "alternative", "A", "B").check();
+  await selectTrack(page, radio(page, "alternative", "A", "B"));
   expect(await firstCard.evaluate((element) => element.isConnected)).toBe(
     false,
   );
@@ -286,7 +298,7 @@ test("keeps unchanged local frame state across additions and compatible replacem
     true,
   );
   expect(await thirdCard.evaluate((element) => element.isConnected)).toBe(true);
-  await radio(page, "shared", "A", "C").check();
+  await selectTrack(page, radio(page, "shared", "A", "C"));
   await expect(items).toHaveCount(1);
   expect(await secondCard.evaluate((element) => element.isConnected)).toBe(
     false,
@@ -301,7 +313,7 @@ test("local frames fit player cards at desktop and mobile sizes", async ({
   page,
 }) => {
   await open(page);
-  await radio(page, "shared", "A", "B").check();
+  await selectTrack(page, radio(page, "shared", "A", "B"));
   const slot = page.locator(".player-placeholder").first();
   await slot.evaluate((element) => {
     const frame = document.createElement("iframe");
@@ -335,7 +347,7 @@ test("clearing opens the starting song list and focuses the first enabled radio"
   page,
 }) => {
   await open(page);
-  await radio(page, "shared", "A", "B").check();
+  await selectTrack(page, radio(page, "shared", "A", "B"));
   const start = page.locator('[data-node="individual:A"] details');
   await start.locator("summary").click();
   await expect(start).not.toHaveAttribute("open");
@@ -354,14 +366,13 @@ test("clearing focuses the diagram when no enabled radio remains", async ({
   page,
 }) => {
   await open(page);
-  await radio(page, "shared", "A", "B").check();
-  // Simulate link availability changing after a selection has been made.
+  await selectTrack(page, radio(page, "shared", "A", "B"));
+  // Simulate graph connectivity changing after a selection has been made.
   await page
     .locator('.route-choice input[data-step="0"]')
     .evaluateAll((inputs) => {
       for (const input of inputs) {
-        input.dataset.url = "";
-        input.dataset.embedUrl = "";
+        input.dataset.from = "individual:unavailable";
       }
     });
   const clear = page.getByRole("button", { name: "Clear selections" });
@@ -372,4 +383,79 @@ test("clearing focuses the diagram when no enabled radio remains", async ({
     0,
   );
   await expect(page.locator(".route-scroll")).toBeFocused();
+});
+
+test("missing-embed confirmation supports keep, choose another, Escape, and rollback", async ({
+  page,
+}) => {
+  const external = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== "http://127.0.0.1:18080")
+      external.push(request.url());
+  });
+  await page.addInitScript(() => {
+    window.selectionEvents = 0;
+    document.addEventListener("route-selection-change", () => {
+      window.selectionEvents++;
+    });
+  });
+  await open(page);
+  const dialog = page.getByRole("dialog", {
+    name: "No embedded player available",
+  });
+  const missing = radio(page, "unlinked", "A", "B");
+  await expect(missing).toBeEnabled();
+  await missing.check();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".missing-embed-title")).toHaveText("unlinked");
+  await expect(page.locator(".player-items > li")).toHaveCount(0);
+  await expect(radio(page, "bd", "B", "D")).toBeDisabled();
+  await dialog.getByRole("button", { name: "Choose another track" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(missing).not.toBeChecked();
+  await expect(missing).toBeFocused();
+  await expect(page.locator(".player-items > li")).toHaveCount(0);
+
+  await missing.check();
+  await dialog.getByRole("button", { name: "Keep empty slot" }).click();
+  await expect(page.locator(".player-items > li")).toHaveCount(1);
+  await expect(page.locator(".player-placeholder")).toHaveText(
+    "No player loaded.",
+  );
+  await expect(radio(page, "bd", "B", "D")).toBeEnabled();
+  await selectTrack(page, radio(page, "bd", "B", "D"));
+  await selectTrack(page, radio(page, "df", "D", "F"));
+  const firstCard = await page
+    .locator(".player-items > li")
+    .first()
+    .elementHandle();
+  const events = await page.evaluate(() => window.selectionEvents);
+  const alternateBranch = radio(page, "shared", "A", "C");
+  await alternateBranch.check();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(missing).toBeChecked();
+  await expect(radio(page, "bd", "B", "D")).toBeChecked();
+  await expect(page.locator(".player-items > li")).toHaveCount(3);
+  expect(await firstCard.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await page.evaluate(() => window.selectionEvents)).toBe(events);
+
+  await alternateBranch.check();
+  await dialog.getByRole("button", { name: "Keep empty slot" }).click();
+  await expect(page.locator(".player-items > li")).toHaveCount(1);
+  await expect(radio(page, "ce", "C", "E")).toBeEnabled();
+  await expect(radio(page, "bd", "B", "D")).toBeDisabled();
+  await radio(page, "alternative", "A", "B").check();
+  await expect(dialog.locator(".missing-embed-title")).toHaveText(
+    "Alternative <song>",
+  );
+  await expect(dialog.locator("song")).toHaveCount(0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  const bounds = await dialog.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(375);
+  await dialog.getByRole("button", { name: "Choose another track" }).click();
+  await expect(page.locator("iframe, audio, video")).toHaveCount(0);
+  expect(external).toEqual([]);
 });

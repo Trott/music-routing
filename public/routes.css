@@ -235,3 +235,33 @@
 .show-route-player:disabled {
   cursor: default;
 }
+
+#missing-embed-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  border: 1px solid #a9bdd2;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  color: #222;
+}
+#missing-embed-dialog::backdrop {
+  background: #0008;
+}
+#missing-embed-dialog h2 {
+  font-size: 1.2rem;
+  margin-top: 0;
+}
+.missing-embed-title {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.missing-embed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.missing-embed-actions button {
+  cursor: pointer;
+  padding: 0.5rem;
+}

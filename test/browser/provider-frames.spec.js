@@ -174,6 +174,7 @@ test("rejects lookalike hosts and invalid embed URLs without making provider req
   await page.locator('[data-node="individual:A"] summary').click();
   for (let i = 0; i < invalid.length; i++) {
     await choice(page, `invalid${i}`).check();
+    await page.getByRole("button", { name: "Keep empty slot" }).click();
     await expect(page.locator(".player-items iframe")).toHaveCount(0);
     await expect(page.locator(".player-items .player-placeholder")).toHaveText(
       "No player loaded.",

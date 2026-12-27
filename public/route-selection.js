@@ -14,12 +14,19 @@ if (routeSelection) {
   const clear = routeSelection.querySelector(".clear-route");
   let selected = [];
 
-  function hasLink(input) {
-    const { parseSafeHttpsUrl } = globalThis.musicRoutesUrls;
-    return Boolean(
-      parseSafeHttpsUrl(input.dataset.url) ||
-      parseSafeHttpsUrl(input.dataset.embedUrl),
-    );
+  const missingEmbedDialog = document.querySelector("#missing-embed-dialog");
+  let pendingInput;
+
+  function syncRadios() {
+    for (const input of inputs) {
+      const step = Number(input.dataset.step);
+      const from =
+        step === 0
+          ? routeSelection.dataset.start
+          : selected[step - 1]?.dataset.to;
+      input.disabled = input.dataset.from !== from;
+      input.checked = selected[step] === input;
+    }
   }
 
   function describe(input) {
@@ -38,15 +45,7 @@ if (routeSelection) {
   }
 
   function update() {
-    for (const input of inputs) {
-      const step = Number(input.dataset.step);
-      const from =
-        step === 0
-          ? routeSelection.dataset.start
-          : selected[step - 1]?.dataset.to;
-      input.disabled = input.dataset.from !== from || !hasLink(input);
-      input.checked = selected[step] === input;
-    }
+    syncRadios();
     for (const [key, node] of nodes) {
       const controls = Array.from(node.querySelectorAll(".route-choice input"));
       node.classList.toggle(
@@ -70,7 +69,7 @@ if (routeSelection) {
       ? `Route complete: ${steps} ${steps === 1 ? "song" : "songs"} selected.`
       : nextAvailable
         ? `${selected.length} of ${steps} songs selected. Choose a song in column ${selected.length + 1}.`
-        : `${selected.length} of ${steps} songs selected. No linked songs are available for the next step; try another branch.`;
+        : `${selected.length} of ${steps} songs selected. No connected songs are available for the next step; try another branch.`;
     document.dispatchEvent(
       new CustomEvent("route-selection-change", {
         detail: { tracks, complete },
@@ -78,21 +77,62 @@ if (routeSelection) {
     );
   }
 
+  function commitSelection(input) {
+    const step = Number(input.dataset.step);
+    selected[step] = input;
+    for (let i = step + 1; i < selected.length; i++) {
+      if (selected[i].dataset.from !== selected[i - 1].dataset.to) {
+        selected = selected.slice(0, i);
+        break;
+      }
+    }
+    update();
+    const next = nodes.get(input.dataset.to).querySelector("details");
+    if (next) next.open = true;
+  }
+
+  function cancelPendingSelection() {
+    const input = pendingInput;
+    pendingInput = undefined;
+    syncRadios();
+    if (missingEmbedDialog.open) missingEmbedDialog.close();
+    input?.focus();
+  }
+
+  missingEmbedDialog
+    .querySelector(".choose-another-track")
+    .addEventListener("click", cancelPendingSelection);
+  missingEmbedDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    cancelPendingSelection();
+  });
+  missingEmbedDialog.addEventListener("close", () => {
+    if (!missingEmbedDialog.open && pendingInput) cancelPendingSelection();
+  });
+  missingEmbedDialog
+    .querySelector(".keep-empty-slot")
+    .addEventListener("click", () => {
+      const input = pendingInput;
+      pendingInput = undefined;
+      missingEmbedDialog.close();
+      if (input) {
+        commitSelection(input);
+        input.focus();
+      }
+    });
+
   for (const input of inputs) {
     input.closest("label").hidden = false;
     input.addEventListener("change", () => {
       if (input.disabled || !input.checked) return;
-      const step = Number(input.dataset.step);
-      selected[step] = input;
-      for (let i = step + 1; i < selected.length; i++) {
-        if (selected[i].dataset.from !== selected[i - 1].dataset.to) {
-          selected = selected.slice(0, i);
-          break;
-        }
+      if (!globalThis.musicRoutesPlayer.hasEmbed(input.dataset.embedUrl)) {
+        pendingInput = input;
+        missingEmbedDialog.querySelector(".missing-embed-title").textContent =
+          describe(input).title;
+        missingEmbedDialog.showModal();
+      } else {
+        commitSelection(input);
       }
-      update();
-      const next = nodes.get(input.dataset.to).querySelector("details");
-      if (next) next.open = true;
     });
   }
   clear.addEventListener("click", () => {
